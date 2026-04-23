@@ -6,15 +6,20 @@ class VideoEditor:
         self.target_size = target_size
         self.target_fps = target_fps
 
-    def process_video(self, input_path, output_path):
+    def process_video(self, input_path, output_path, start_offset=0):
         """
-        Resizes the video to target_size and sets the target_fps.
+        Resizes the video to target_size, sets the target_fps, and trims the start.
         """
         if not os.path.exists(input_path):
             raise FileNotFoundError(f"Input video not found: {input_path}")
 
         clip = VideoFileClip(input_path)
         
+        # Trim the start if an offset is provided
+        if start_offset > 0:
+            # moviepy 2.x subclipped
+            clip = clip.subclipped(start_time=start_offset)
+
         # Resize and set fps
         processed_clip = clip.resized(new_size=self.target_size).with_fps(self.target_fps)
         

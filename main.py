@@ -20,14 +20,16 @@ async def main():
         result = await recorder.record_scroll(url, duration=15)
         raw_video_path = result["video_path"]
         page_text = result["text"]
+        start_offset = result["scroll_start_offset"]
         
         print(f"Raw video recorded at: {raw_video_path}")
         print(f"Extracted {len(page_text)} characters of text.")
+        print(f"Detected scroll start offset: {start_offset:.2f}s")
         
         # 2. Edit the video (256x256, 30fps)
-        print("Processing video...")
+        print("Processing video (trimming white start)...")
         editor = VideoEditor(target_size=(256, 256), target_fps=30)
-        editor.process_video(raw_video_path, final_output_path)
+        editor.process_video(raw_video_path, final_output_path, start_offset=start_offset)
         
         print(f"Final video saved to: {final_output_path}")
         

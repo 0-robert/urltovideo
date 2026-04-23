@@ -21,6 +21,9 @@ class URLRecorder:
                 record_video_dir=self.output_dir
             )
             
+            # Start timer as soon as context (and recording) starts
+            start_timestamp = time.time()
+            
             page = await context.new_page()
             await page.goto(url, wait_until="networkidle")
             
@@ -29,15 +32,17 @@ class URLRecorder:
             viewport_height = self.viewport_size["height"]
             scroll_distance = total_height - viewport_height
             
+            # Calculate offset from recording start to actual scroll start
+            scroll_start_offset = time.time() - start_timestamp
+            
             if scroll_distance > 0:
-                steps = int(duration * 60) # 60 steps per second for smooth-ish scroll calculation
+                steps = int(duration * 60)
                 scroll_per_step = scroll_distance / steps
                 
                 for i in range(steps):
                     await page.evaluate(f"window.scrollBy(0, {scroll_per_step})")
                     await asyncio.sleep(duration / steps)
             else:
-                # If no scroll needed, just wait
                 await asyncio.sleep(duration)
                 
             # Get all text from the page
@@ -51,5 +56,6 @@ class URLRecorder:
             
             return {
                 "text": page_text,
-                "video_path": video_path
+                "video_path": video_path,
+                "scroll_start_offset": scroll_start_offset
             }
