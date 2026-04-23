@@ -1,0 +1,6 @@
+venv/
+recordings_raw/
+*.mp4
+*.webm
+__pycache__/
+.DS_Store
